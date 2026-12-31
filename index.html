@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road Damage Detection Dashboard</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;--err:#ef4444;--warn:#f59e0b}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+  h1{margin:8px 0 4px;font-size:30px} .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--card);border-radius:14px;padding:20px;margin:16px 0}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .kpi{background:var(--card);border-radius:14px;padding:16px;text-align:center}
+  .kpi b{font-size:28px;display:block;color:var(--accent)} .kpi span{color:var(--muted);font-size:14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:20px} @media(max-width:700px){.row{grid-template-columns:1fr}}
+  img.preview{width:100%;border-radius:10px;display:none}
+  img.chart{width:100%;border-radius:10px;background:#fff}
+  .samples{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .samples img{width:110px;height:80px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}
+  .samples img:hover{border-color:var(--accent)}
+  input[type=file]{margin:10px 0;color:var(--text)}
+  .bar{height:14px;background:#334155;border-radius:7px;overflow:hidden;margin:4px 0 12px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+  .msg{border-radius:10px;padding:12px 14px;margin-top:12px;display:none}
+  .msg.ok{background:rgba(34,197,94,.15);border:1px solid var(--ok)}
+  .msg.err{background:rgba(239,68,68,.15);border:1px solid var(--err)}
+  .msg.warn{background:rgba(245,158,11,.15);border:1px solid var(--warn)}
+  table{width:100%;border-collapse:collapse} th,td{padding:8px;text-align:left;border-bottom:1px solid #334155}
+  a{color:var(--accent)} .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛣️ Road Damage Detection Dashboard</h1>
+  <p class="sub">Data Scraping, Extraction and Class Balancing | HAMZA HUSSAIN KHAN (BSE-25F-028) | Data Structures Theory SE-3A | Instructor: Sir Ameen Chhajro</p>
+  <p class="muted">Source: Kaggle dataset <a href="https://www.kaggle.com/datasets/lorenzoarcioni/road-damage-dataset-potholes-cracks-and-manholes">Road Damage Dataset: Potholes, Cracks and Manholes</a></p>
+
+  <div class="card">
+    <h2>📷 Upload an Image, CNN Will Predict</h2>
+    <p>Upload a road photo. The CNN model (MobileNetV3-Small) runs <b>inside your browser</b> and tells whether the image contains a <b>Pothole</b>, <b>Crack</b> or <b>Manhole</b>, with a confidence percentage for each. An image can contain more than one type of damage.</p>
+    <input type="file" id="file" accept="image/jpeg,image/png">
+    <p class="muted">Or click a sample image to test:</p>
+    <div class="samples">
+      <img src="test_pothole.jpg" alt="Sample pothole" data-name="test_pothole.jpg">
+      <img src="test_crack.jpg" alt="Sample crack" data-name="test_crack.jpg">
+      <img src="test_manhole.jpg" alt="Sample manhole" data-name="test_manhole.jpg">
+    </div>
+    <div class="row" style="margin-top:16px">
+      <div><img id="preview" class="preview" alt="Uploaded image"></div>
+      <div>
+        <p id="status" class="muted">Loading CNN model…</p>
+        <div id="results"></div>
+        <div id="msg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><b>2,009</b><span>Road Images</span></div>
+    <div class="kpi"><b>4,736</b><span>Clean Annotations</span></div>
+    <div class="kpi"><b>7,554</b><span>Balanced CSV Rows</span></div>
+    <div class="kpi"><b>2,574</b><span>Balanced Train Images</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Model Accuracy (299 test images)</h2>
+    <table>
+      <tr><th>Damage</th><th>Accuracy</th><th>F1 Score</th></tr>
+      <tr><td>Pothole</td><td>64.9%</td><td>0.63</td></tr>
+      <tr><td>Crack</td><td>80.9%</td><td>0.86</td></tr>
+      <tr><td>Manhole</td><td>76.6%</td><td>0.71</td></tr>
+      <tr><td>Road / non-road check</td><td>97.5%</td><td>—</td></tr>
+    </table>
+    <p class="muted">Note: the training data had no normal road class, so low confidence does not guarantee that the road is completely fine.</p>
+  </div>
+
+  <div class="card">
+    <h2>Class Imbalance: Before and After Balancing</h2>
+    <table>
+      <tr><th>Class</th><th>Original Cleaned</th><th>Original %</th><th>Balanced CSV</th><th>Train Before</th><th>Train After Augmentation</th></tr>
+      <tr><td>Pothole</td><td>1,261</td><td>26.63%</td><td>2,518</td><td>854</td><td>1,848</td></tr>
+      <tr><td>Crack</td><td>2,518</td><td>53.17%</td><td>2,518</td><td>1,759</td><td>1,849</td></tr>
+      <tr><td>Manhole</td><td>957</td><td>20.20%</td><td>2,518</td><td>664</td><td>1,848</td></tr>
+    </table>
+    <p class="muted">Original imbalance ratio: 2.63 (crack / manhole). After balancing, every class is almost exactly one third of the data. Images were split before balancing (1,407 train / 303 validation / 299 test), so augmented copies cannot leak into validation or test data.</p>
+    <img class="chart" src="class_balance_before_after.png" alt="Class counts before and after balancing">
+  </div>
+
+  <div class="card">
+    <h2>Sample Annotated Road Images</h2>
+    <img class="chart" src="sample_annotated_images.jpg" alt="Sample annotated road images">
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script>
+const CLASSES = ["Pothole", "Crack", "Manhole"];
+const THRESHOLDS = [0.4, 0.4, 0.7];
+const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
+let session = null, refFeature = null;
+const statusEl = document.getElementById("status");
+const resultsEl = document.getElementById("results");
+const msgEl = document.getElementById("msg");
+const previewEl = document.getElementById("preview");
+
+async function init() {
+  try {
+    ort.env.wasm.numThreads = 1;
+    [session, refFeature] = await Promise.all([
+      ort.InferenceSession.create("road_damage_cnn.onnx", { executionProviders: ["wasm"] }),
+      fetch("ref_feature.json").then(r => r.json())
+    ]);
+    statusEl.textContent = "Model ready. Upload a road image or click a sample.";
+  } catch (e) {
+    statusEl.textContent = "Model failed to load: " + e.message;
+  }
+}
+init();
+
+function preprocess(img) {
+  const c = document.createElement("canvas");
+  c.width = 224; c.height = 224;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, 224, 224);
+  const d = ctx.getImageData(0, 0, 224, 224).data;
+  const out = new Float32Array(3 * 224 * 224);
+  for (let i = 0; i < 224 * 224; i++) {
+    for (let ch = 0; ch < 3; ch++) {
+      out[ch * 224 * 224 + i] = (d[i * 4 + ch] / 255 - MEAN[ch]) / STD[ch];
+    }
+  }
+  return new ort.Tensor("float32", out, [1, 3, 224, 224]);
+}
+
+async function predict(img) {
+  if (!session) { statusEl.textContent = "Model is still loading, please wait…"; return; }
+  statusEl.textContent = "Predicting…";
+  resultsEl.innerHTML = ""; msgEl.style.display = "none";
+  const out = await session.run({ input: preprocess(img) });
+  const logits = out.logits.data, feats = out.features.data;
+  let norm = 0; for (const v of feats) norm += v * v; norm = Math.sqrt(norm);
+  let sim = 0; for (let i = 0; i < feats.length; i++) sim += (feats[i] / norm) * refFeature[i];
+  if (sim < 0.55) {
+    statusEl.textContent = "";
+    msgEl.className = "msg err"; msgEl.style.display = "block";
+    msgEl.innerHTML = "Error: This does not look like a road image. Please upload only a road image.<br>Road similarity: " + (sim * 100).toFixed(1) + "% (at least 55% is required)";
+    return;
+  }
+  const probs = Array.from(logits, v => 1 / (1 + Math.exp(-v)));
+  statusEl.textContent = "Road similarity: " + (sim * 100).toFixed(1) + "%";
+  const found = [];
+  probs.forEach((p, i) => {
+    resultsEl.innerHTML += "<b>" + CLASSES[i] + ": " + (p * 100).toFixed(1) + "%</b>" +
+      '<div class="bar"><i style="width:' + (p * 100) + '%"></i></div>';
+    if (p >= THRESHOLDS[i]) found.push(CLASSES[i] + " (" + (p * 100).toFixed(1) + "%)");
+  });
+  msgEl.style.display = "block";
+  if (found.length) {
+    msgEl.className = "msg ok";
+    msgEl.textContent = "✅ According to the CNN, this image contains: " + found.join(", ");
+  } else {
+    msgEl.className = "msg warn";
+    msgEl.textContent = "⚠️ The model did not find any clear Pothole, Crack or Manhole in this image. Note: the training data had no normal road class, so this does not guarantee that the road is completely fine.";
+  }
+}
+
+function loadImage(src) {
+  const img = new Image();
+  img.onload = () => { previewEl.src = src; previewEl.style.display = "block"; predict(img); };
+  img.src = src;
+}
+document.getElementById("file").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (f) loadImage(URL.createObjectURL(f));
+});
+document.querySelectorAll(".samples img").forEach(el =>
+  el.addEventListener("click", () => loadImage(el.getAttribute("src"))));
+</script>
+</body>
+</html>

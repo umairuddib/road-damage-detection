@@ -1,0 +1,65 @@
+{
+  "model": "MobileNetV3-Small CNN, multi-label classifier",
+  "classes": [
+    "Pothole",
+    "Crack",
+    "Manhole"
+  ],
+  "thresholds": [
+    0.4,
+    0.4,
+    0.7
+  ],
+  "train_images": 1407,
+  "validation_images": 303,
+  "test_images": 299,
+  "validation_metrics": {
+    "Pothole": {
+      "accuracy": 0.6799,
+      "precision": 0.568,
+      "recall": 0.8,
+      "f1": 0.6644,
+      "support_positive": 120
+    },
+    "Crack": {
+      "accuracy": 0.802,
+      "precision": 0.8814,
+      "recall": 0.8221,
+      "f1": 0.8507,
+      "support_positive": 208
+    },
+    "Manhole": {
+      "accuracy": 0.769,
+      "precision": 0.6619,
+      "recall": 0.8,
+      "f1": 0.7244,
+      "support_positive": 115
+    },
+    "exact_match_accuracy": 0.4323
+  },
+  "test_metrics": {
+    "Pothole": {
+      "accuracy": 0.6488,
+      "precision": 0.5389,
+      "recall": 0.7627,
+      "f1": 0.6316,
+      "support_positive": 118
+    },
+    "Crack": {
+      "accuracy": 0.8094,
+      "precision": 0.8731,
+      "recall": 0.8431,
+      "f1": 0.8579,
+      "support_positive": 204
+    },
+    "Manhole": {
+      "accuracy": 0.7659,
+      "precision": 0.6667,
+      "recall": 0.7611,
+      "f1": 0.7107,
+      "support_positive": 113
+    },
+    "exact_match_accuracy": 0.4548
+  },
+  "note": "Dataset ki har image mein damage hai, normal road class nahi hai. Low confidence ka matlab hai model ko clear damage nazar nahi aya, ye guarantee nahi ke road bilkul theek hai."
+}
